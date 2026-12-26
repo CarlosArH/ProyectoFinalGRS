@@ -1,0 +1,48 @@
+﻿services:
+  web-ubuntu-01:
+    image: ubuntu:24.04
+    container_name: web-ubuntu-01
+    command: ["sleep", "infinity"]
+    labels:
+      role: "web"
+      os: "ubuntu"
+      env: "prod"
+    networks:
+      - cluster_net
+
+  db-ubuntu-01:
+    image: ubuntu:24.04
+    container_name: db-ubuntu-01
+    command: ["sleep", "infinity"]
+    labels:
+      role: "db"
+      os: "ubuntu"
+      env: "prod"
+    networks:
+      - cluster_net
+
+  web-rocky-01:
+    image: rockylinux:9
+    container_name: web-rocky-01
+    command: ["sleep", "infinity"]
+    labels:
+      role: "web"
+      os: "rocky"
+      env: "prod"
+    networks:
+      - cluster_net
+
+  web-rocky-02:
+    image: rockylinux:9
+    container_name: web-rocky-02
+    command: ["sleep", "infinity"]
+    labels:
+      role: "web"
+      os: "rocky"
+      env: "staging"
+    networks:
+      - cluster_net
+
+networks:
+  cluster_net:
+    driver: bridge
