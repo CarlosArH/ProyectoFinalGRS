@@ -1,0 +1,13 @@
+---
+- name: Ensure sshd daemon is running with updated config
+  ansible.builtin.shell: |
+    set -e
+    mkdir -p /var/run/sshd
+    /usr/sbin/sshd -t
+    if ! pgrep -x sshd >/dev/null 2>&1; then
+      nohup /usr/sbin/sshd >/var/log/sshd_ansible.log 2>&1 </dev/null &
+    else
+      kill -HUP "$(pgrep -o -x sshd)" || true
+    fi
+  args:
+    executable: /bin/bash

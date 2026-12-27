@@ -1,6 +1,8 @@
 ﻿services:
   web-ubuntu-01:
-    image: ubuntu:24.04
+    build:
+      context: .
+      dockerfile: Dockerfile.ubuntu
     container_name: web-ubuntu-01
     command: ["sleep", "infinity"]
     labels:
@@ -11,7 +13,9 @@
       - cluster_net
 
   db-ubuntu-01:
-    image: ubuntu:24.04
+    build:
+      context: .
+      dockerfile: Dockerfile.ubuntu
     container_name: db-ubuntu-01
     command: ["sleep", "infinity"]
     labels:
@@ -22,7 +26,9 @@
       - cluster_net
 
   web-rocky-01:
-    image: rockylinux:9
+    build:
+      context: .
+      dockerfile: Dockerfile.rocky
     container_name: web-rocky-01
     command: ["sleep", "infinity"]
     labels:
@@ -33,7 +39,9 @@
       - cluster_net
 
   web-rocky-02:
-    image: rockylinux:9
+    build:
+      context: .
+      dockerfile: Dockerfile.rocky
     container_name: web-rocky-02
     command: ["sleep", "infinity"]
     labels:
