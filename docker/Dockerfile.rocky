@@ -1,0 +1,5 @@
+﻿FROM rockylinux:9
+RUN dnf -y install python3 openssh-server sudo \
+ && ssh-keygen -A \
+ && dnf clean all
+CMD ["/usr/sbin/sshd", "-D"]
