@@ -1,0 +1,30 @@
+---
+# Playbook principal con tags (Persona 2).
+# Lanza la base del nodo (tags install/config/service/verify) y despues el
+# hardening de la Persona 4 (tag security).
+# Ejemplos:
+#   ansible-playbook site.yml --list-tags
+#   ansible-playbook site.yml --tags config
+#   ansible-playbook site.yml --skip-tags security
+#   ansible-playbook site.yml -e lote=2          # oleadas de 2 nodos
+
+- name: Base de los nodos
+  hosts: all
+  become: true
+  # Despliegue por oleadas: "lote" nodos a la vez (por defecto todos a la vez).
+  # Si falla mas del 30 % de un lote, se para el despliegue.
+  serial: "{{ lote | default('100%') }}"
+  max_fail_percentage: 30
+  roles:
+    - cluster_base
+
+- name: Hardening de seguridad
+  hosts: all
+  become: true
+  serial: "{{ lote | default('100%') }}"
+  max_fail_percentage: 30
+  vars_files:
+    - group_vars/all/vault.yml
+  roles:
+    - role: security_hardening
+      tags: [security]

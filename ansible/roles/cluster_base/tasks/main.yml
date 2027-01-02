@@ -1,0 +1,63 @@
+---
+# Rol cluster_base (Persona 2): preparacion basica de cada nodo.
+# Convencion de tags del proyecto: install, config, service, security, verify.
+# Cada tarea lleva el tag de su fase, para poder lanzar solo esa parte.
+
+# ---------- install: paquetes ----------
+- name: Instalar procps (pgrep/ps) en Ubuntu
+  ansible.builtin.apt:
+    name: procps
+    state: present
+    update_cache: true
+  when: ansible_facts['os_family'] == 'Debian'
+  tags: [install]
+
+- name: Instalar procps-ng (pgrep/ps) en Rocky
+  ansible.builtin.dnf:
+    name: procps-ng
+    state: present
+  when: ansible_facts['os_family'] == 'RedHat'
+  tags: [install]
+
+# ---------- config: ficheros de configuracion ----------
+- name: Crear directorio de configuracion del cluster
+  ansible.builtin.file:
+    path: /etc/cluster
+    state: directory
+    mode: "0755"
+  tags: [config]
+
+- name: Escribir ficha del nodo (/etc/cluster/nodo.conf)
+  ansible.builtin.copy:
+    dest: /etc/cluster/nodo.conf
+    content: |
+      nodo={{ inventory_hostname }}
+      grupos={{ group_names | join(',') }}
+      so={{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}
+    mode: "0644"
+  tags: [config]
+
+# ---------- service: procesos en ejecucion ----------
+- name: Asegurar que sshd esta en ejecucion
+  ansible.builtin.shell: |
+    if pgrep -x sshd >/dev/null 2>&1; then echo ya_activo; else /usr/sbin/sshd && echo arrancado; fi
+  args:
+    executable: /bin/bash
+  register: sshd_estado
+  changed_when: "'arrancado' in sshd_estado.stdout"
+  tags: [service]
+
+# ---------- verify: comprobaciones (no cambian nada) ----------
+- name: Comprobar que el puerto 22 responde
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 22
+    timeout: 10
+  tags: [verify]
+
+- name: Comprobar que existe la ficha del nodo
+  ansible.builtin.stat:
+    path: /etc/cluster/nodo.conf
+  register: ficha
+  failed_when: not ficha.stat.exists
+  tags: [verify]
