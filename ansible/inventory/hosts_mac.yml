@@ -1,0 +1,34 @@
+# Inventario alternativo para macOS/Windows (Docker Desktop): los nodos se alcanzan
+# por los puertos SSH publicados en 127.0.0.1 (ver terraform/main.tf).
+# Uso: ansible all -i inventory/hosts_mac.yml -m ping --vault-password-file .vault_pass
+all:
+  vars:
+    ansible_connection: ssh
+    ansible_user: ansible
+    ansible_host: 127.0.0.1
+    ansible_ssh_private_key_file: ~/.ssh/id_lab_ed25519
+    ansible_ssh_common_args: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
+    db_admin_user: "{{ vault_db_admin_user }}"
+    db_admin_password: "{{ vault_db_admin_password }}"
+    deploy_user_password: "{{ vault_deploy_user_password }}"
+  children:
+    webservers:
+      hosts:
+        web-ubuntu-01:
+          ansible_port: 2203
+        web-rocky-01:
+          ansible_port: 2202
+        web-rocky-02:
+          ansible_port: 2204
+    dbservers:
+      hosts:
+        db-ubuntu-01:
+          ansible_port: 2205
+    ubuntu:
+      hosts:
+        web-ubuntu-01:
+        db-ubuntu-01:
+    rocky:
+      hosts:
+        web-rocky-01:
+        web-rocky-02:
